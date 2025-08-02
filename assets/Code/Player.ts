@@ -44,6 +44,12 @@ export class Player extends Component {
     @property(Label)//导入箭的预制体
     Tips_Label: Label = null
 
+    @property(Label)//导入总数量文本
+    Tips_All_Label: Label = null
+
+    @property(Label)//导入当前数量文本
+    Tips_New_Label: Label = null
+
     Arrow_Node: Node = null//箭的自身节点
 
     Angle = 0 //初始旋转角度
@@ -51,6 +57,10 @@ export class Player extends Component {
     Angle_Speed = 50 //旋转速度
 
     Move = true;//是否移动
+
+    All_Num = 5;//初始化总数量
+    New_Num = 0;//初始化当前数量
+    Up_Sw = true;
 
 
 
@@ -76,6 +86,7 @@ export class Player extends Component {
     }
 
     BEGIN_CONTACT() {
+        this.Up_Sw = false;
         this.Tips_UI(false);
 
     }
@@ -90,6 +101,17 @@ export class Player extends Component {
             this.Tips_Label.string = "You Win"; //显示游戏胜利提示
         }
     }
+    Up_Num() {
+        if (!this.Up_Sw) return;
+        this.New_Num++;
+        this.Tips_New_Label.string = '已射入' + this.New_Num + '把宝剑';//显示当前数量
+
+        if (this.New_Num >= this.All_Num) {
+            this.Tips_UI(true);
+        }
+
+    }
+
 
 
     Arrow_to_Target(Arrow_Node) {//箭的平滑移动到箭靶位置
@@ -97,11 +119,15 @@ export class Player extends Component {
         Arrow_Node.setParent(this.Target_Node)//设置父节点
         Arrow_Node.setWorldPosition(World_Pos); //设置箭自身节点的世界坐标
         Arrow_Node.angle = -this.Target_Node.angle; //设置箭自身节点的旋转角度为箭靶的反向旋转值
+        this.Up_Num();
     }
 
     start() {
         // this.Arrow_Node = instantiate(this.Arrow_Prefab); //把预制体生成为节点
         // this.Arrow_Node.setParent(this.Arrow_Top_Node); //设置该节点的父节点(让其显示)
+
+        this.Tips_All_Label.string = '目标：射入' + this.All_Num + '把宝剑'
+        this.Tips_New_Label.string = '当前：' + this.New_Num + ' 把'
 
     }
 
