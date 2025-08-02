@@ -1,4 +1,4 @@
-import { _decorator, Component, Node, Prefab, instantiate, input, Input, tween, Vec3, Collider2D, Contact2DType, Label, AnimationComponent, director } from 'cc';
+import { _decorator, Component, Node, Prefab, instantiate, input, Input, tween, Vec3, Collider2D, Contact2DType, Label, AnimationComponent, director, AudioClip, AudioSource } from 'cc';
 const { ccclass, property } = _decorator;
 
 @ccclass('Player')
@@ -54,6 +54,18 @@ export class Player extends Component {
     @property({ type: AnimationComponent })//导入按键播放动画
     Button_Animation: AnimationComponent = null
 
+    // AudioSource音频组件
+    // AudioClip音频资源
+    // 1，导入音频资源
+    // 2，获取音频组件  语句：节点.getComponent(组件类型)
+    // 3，指定音频资源  语句：音频组件.clip = 音频资源
+    // 4，开始播放音频  语句：音频组件.play()
+
+    @property(AudioClip)//导入成功音频文件
+    Win_AudioClip: AudioClip = null
+    @property(AudioClip)//导入失败音频文件
+    Low_AudioClip: AudioClip = null
+
 
 
 
@@ -65,7 +77,7 @@ export class Player extends Component {
 
     Move = true;//是否移动
 
-    All_Num = 5;//初始化总数量
+    All_Num = 15;//初始化总数量
     New_Num = 0;//初始化当前数量
     Up_Sw = true;
 
@@ -98,6 +110,18 @@ export class Player extends Component {
 
     }
 
+    Win_AudioClip_Play() {
+        const Audio = this.node.getComponent(AudioSource)//获取音频组件
+        Audio.clip = this.Win_AudioClip//指定音频资源
+        Audio.play()//开始播放音频
+    }
+
+    Low_AudioClip_Play() {
+        const Audio = this.node.getComponent(AudioSource)//获取音频组件
+        Audio.clip = this.Low_AudioClip//指定音频资源
+        Audio.play()//开始播放音频
+    }
+
     Tips_UI(a) {
         this.Move = false;
         input.off(Input.EventType.TOUCH_START, this.TOUCH_START, this)
@@ -111,7 +135,11 @@ export class Player extends Component {
         }
     }
     Up_Num() {
-        if (!this.Up_Sw) return;
+        if (!this.Up_Sw) {
+            this.Low_AudioClip_Play();
+            return;
+        }
+        this.Win_AudioClip_Play();
         this.New_Num++;
         this.Tips_New_Label.string = '已射入' + this.New_Num + '把宝剑';//显示当前数量
 
