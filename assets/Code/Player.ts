@@ -13,8 +13,17 @@ export class Player extends Component {
 
 
     // 监听类型(触摸开始)：Input.EventType.TOUCH_START
-    // 平滑移动：tween(节点).to(移动时间, {position: new Vec3(位置坐标)}).start()
+    // 平滑移动语句：tween(节点).to(移动时间, {position: new Vec3(位置坐标)})
+    // 平滑移动回调：平滑移动语句.call(() => {函数体})
+    // 播放平滑移动：平滑移动语句 + 回调(可选).start()
+    // 本地坐标：相对于父节点的相对位置(不唯一，可能重复)
+    // 世界坐标：相对于场景的绝对位置(唯一坐标)
+    // 修改世界坐标，本地坐标也会跟随改动。修改本地坐标，世界坐标也会跟随改变
 
+    // 1，获取箭自身节点的世界坐标 语句：节点.getWorldPosition()
+    // 2，设置箭自身节点的父节点(箭靶节点)
+    // 3，设置箭自身节点的世界坐标 语句：节点.setWorldPosition(世界坐标)
+    // 4，设置箭自身节点的旋转角度为箭靶的反向旋转值
 
     //旋转节点：
 
@@ -46,9 +55,17 @@ export class Player extends Component {
         const Arrow_Node = instantiate(this.Arrow_Prefab); //把预制体生成为节点
         Arrow_Node.setParent(this.Arrow_Top_Node); //设置该节点的父节点(让其显示)
         //Arrow_Node.setPosition(0, 128.216, 0); //设置箭的初始位置
-        tween(Arrow_Node).to(0.5, { position: new Vec3(0, 128.216, 0) }).start()
+        tween(Arrow_Node).to(0.5, { position: new Vec3(0, 128.216, 0) }).call(() => {
+            this.Arrow_to_Target(Arrow_Node)
+        }).start()
     }
 
+    Arrow_to_Target(Arrow_Node) {//箭的平滑移动到箭靶位置
+        const World_Pos = Arrow_Node.getWorldPosition(); //获取箭自身节点的世界坐标
+        Arrow_Node.setParent(this.Target_Node)//设置父节点
+        Arrow_Node.setWorldPosition(World_Pos); //设置箭自身节点的世界坐标
+        Arrow_Node.angle = -this.Target_Node.angle; //设置箭自身节点的旋转角度为箭靶的反向旋转值
+    }
 
     start() {
         // this.Arrow_Node = instantiate(this.Arrow_Prefab); //把预制体生成为节点
