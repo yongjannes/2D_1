@@ -1,4 +1,4 @@
-import { _decorator, Component, Node, Prefab, instantiate, input, Input, tween, Vec3 } from 'cc';
+import { _decorator, Component, Node, Prefab, instantiate, input, Input, tween, Vec3, Collider2D, Contact2DType } from 'cc';
 const { ccclass, property } = _decorator;
 
 @ccclass('Player')
@@ -25,6 +25,8 @@ export class Player extends Component {
     // 3，设置箭自身节点的世界坐标 语句：节点.setWorldPosition(世界坐标)
     // 4，设置箭自身节点的旋转角度为箭靶的反向旋转值
 
+    // 监听类型(碰撞触发)：Contact2DType.BEGIN_CONTACT
+
     //旋转节点：
 
     @property(Node)//导入箭靶组件 
@@ -42,6 +44,8 @@ export class Player extends Component {
     @property
     Angle_Speed = 50 //旋转速度
 
+    Move = true;//是否移动
+
 
 
     protected onLoad(): void {
@@ -54,11 +58,23 @@ export class Player extends Component {
     TOUCH_START() {//触摸开始执行
         const Arrow_Node = instantiate(this.Arrow_Prefab); //把预制体生成为节点
         Arrow_Node.setParent(this.Arrow_Top_Node); //设置该节点的父节点(让其显示)
+
+        Arrow_Node.getComponent(Collider2D).on(Contact2DType.BEGIN_CONTACT, this.BEGIN_CONTACT, this); //监听碰撞触发事件
+
+
         //Arrow_Node.setPosition(0, 128.216, 0); //设置箭的初始位置
         tween(Arrow_Node).to(0.5, { position: new Vec3(0, 128.216, 0) }).call(() => {
             this.Arrow_to_Target(Arrow_Node)
+            Arrow_Node.getComponent(Collider2D).off(Contact2DType.BEGIN_CONTACT, this.BEGIN_CONTACT, this);//取消碰撞触发事件
         }).start()
     }
+
+    BEGIN_CONTACT() {
+        this.Move = false;
+        input.off(Input.EventType.TOUCH_START, this.TOUCH_START, this)
+
+    }
+
 
     Arrow_to_Target(Arrow_Node) {//箭的平滑移动到箭靶位置
         const World_Pos = Arrow_Node.getWorldPosition(); //获取箭自身节点的世界坐标
@@ -74,6 +90,9 @@ export class Player extends Component {
     }
 
     update(deltaTime: number) {
+
+        if (!this.Move) return;//如果不移动则直接返回
+
         if (this.Angle <= -360) { this.Angle = 0 }//角度旋转1圈恢复到0度
 
         this.Angle -= deltaTime * this.Angle_Speed; //接收旋转角度(帧时间补偿)
