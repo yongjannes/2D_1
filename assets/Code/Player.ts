@@ -1,4 +1,4 @@
-import { _decorator, Component, Node, Prefab, instantiate, input, Input, tween, Vec3, Collider2D, Contact2DType } from 'cc';
+import { _decorator, Component, Node, Prefab, instantiate, input, Input, tween, Vec3, Collider2D, Contact2DType, Label } from 'cc';
 const { ccclass, property } = _decorator;
 
 @ccclass('Player')
@@ -35,8 +35,14 @@ export class Player extends Component {
     @property(Node)//导入箭的父节点
     Arrow_Top_Node: Node = null
 
+    @property(Node)//导入提示框节点
+    Tips_Node: Node = null
+
     @property(Prefab)//导入箭的预制体
     Arrow_Prefab: Prefab = null
+
+    @property(Label)//导入箭的预制体
+    Tips_Label: Label = null
 
     Arrow_Node: Node = null//箭的自身节点
 
@@ -70,9 +76,19 @@ export class Player extends Component {
     }
 
     BEGIN_CONTACT() {
+        this.Tips_UI(false);
+
+    }
+
+    Tips_UI(a) {
         this.Move = false;
         input.off(Input.EventType.TOUCH_START, this.TOUCH_START, this)
-
+        this.Tips_Node.active = true; //显示提示框
+        if (!a) {
+            this.Tips_Label.string = "Game Over"; //显示游戏结束提示
+        } else {
+            this.Tips_Label.string = "You Win"; //显示游戏胜利提示
+        }
     }
 
 
