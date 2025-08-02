@@ -1,4 +1,4 @@
-import { _decorator, Component, Node, Prefab, instantiate, input, Input, tween, Vec3, Collider2D, Contact2DType, Label } from 'cc';
+import { _decorator, Component, Node, Prefab, instantiate, input, Input, tween, Vec3, Collider2D, Contact2DType, Label, AnimationComponent, director } from 'cc';
 const { ccclass, property } = _decorator;
 
 @ccclass('Player')
@@ -50,6 +50,13 @@ export class Player extends Component {
     @property(Label)//导入当前数量文本
     Tips_New_Label: Label = null
 
+
+    @property({ type: AnimationComponent })//导入按键播放动画
+    Button_Animation: AnimationComponent = null
+
+
+
+
     Arrow_Node: Node = null//箭的自身节点
 
     Angle = 0 //初始旋转角度
@@ -95,6 +102,8 @@ export class Player extends Component {
         this.Move = false;
         input.off(Input.EventType.TOUCH_START, this.TOUCH_START, this)
         this.Tips_Node.active = true; //显示提示框
+        this.Button_Animation.play('D') //播放按键动画
+        //this.Button_Animation.stop('D')//停止
         if (!a) {
             this.Tips_Label.string = "Game Over"; //显示游戏结束提示
         } else {
@@ -120,6 +129,33 @@ export class Player extends Component {
         Arrow_Node.setWorldPosition(World_Pos); //设置箭自身节点的世界坐标
         Arrow_Node.angle = -this.Target_Node.angle; //设置箭自身节点的旋转角度为箭靶的反向旋转值
         this.Up_Num();
+    }
+
+
+    New_Game() {
+        // director.loadScene("C1");
+        // 重置所有数据
+        this.New_Num = 0;
+        this.Up_Sw = true;
+        this.Move = true;
+        this.Angle = 0;
+        this.Target_Node.angle = 0;
+
+        // 清空箭的父节点
+        this.Arrow_Top_Node.removeAllChildren();
+
+        // 清空靶子上的箭
+        this.Target_Node.removeAllChildren();
+
+
+        // 重置提示框
+        this.Tips_Node.active = false;
+        this.Tips_Label.string = "";
+        this.Tips_All_Label.string = '目标：射入' + this.All_Num + '把宝剑';
+        this.Tips_New_Label.string = '当前：' + this.New_Num + ' 把';
+
+        // 重新绑定触摸事件
+        input.on(Input.EventType.TOUCH_START, this.TOUCH_START, this);
     }
 
     start() {
